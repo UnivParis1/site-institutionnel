@@ -95,6 +95,36 @@ elements: |-
     '#terms_content': '<span class="field-prefix">En soumettant ce formulaire, j&#39;accepte que les informations saisies soient exploit&eacute;es dans le cadre de ma demande de consultation de th&egrave;se.</span>'
   captcha:
     '#type': captcha
+  afin_de_securiser_ce_formulaire_vous_pouvez_choisir_l_une_des_de:
+    '#type': radios
+    '#title': "Afin de sécuriser ce formulaire, vous pouvez choisir l'une des deux solutions suivantes :"
+    '#description': "<p>En sélectionnant Google reCAPTCHA, vous consentez à l'utilisation de cette solution et au traitement des données nécessaire à son fonctionnement.</p>"
+    '#options':
+      'Captcha État': 'Captcha État -- Solution conseillée par l’université car elle est respectueuse de vos données personnelles.'
+      'Google reCAPTCHA': 'Google reCAPTCHA -- Une solution qui implique la transmission de certaines données à Google, conformément à sa politique de confidentialité.'
+    '#required': true
+    '#required_error': 'Merci de sélectionner le captcha que vous souhaitez utiliser'
+    '#options__properties': ''
+  containercaptchetat:
+    '#type': container
+    '#states':
+      visible:
+        ':input[name="afin_de_securiser_ce_formulaire_vous_pouvez_choisir_l_une_des_de"]':
+          value: 'Captcha État'
+    captcha_01:
+      '#type': captcha
+      '#captcha_type': captchetat/CaptchEtat
+      '#captcha_admin_mode': true
+  containerrecaptcha:
+    '#type': container
+    '#states':
+      visible:
+        ':input[name="afin_de_securiser_ce_formulaire_vous_pouvez_choisir_l_une_des_de"]':
+          value: 'Google reCAPTCHA'
+    captcha_02:
+      '#type': captcha
+      '#captcha_type': recaptcha/reCAPTCHA
+      '#captcha_admin_mode': true
   actions:
     '#type': webform_actions
     '#title': "Bouton(s) d'envoi"
@@ -274,7 +304,7 @@ access:
     roles: {  }
     users:
       - 6372
-      - 260
+      - 10356
     permissions: {  }
   test:
     roles: {  }
@@ -284,7 +314,7 @@ access:
     roles: {  }
     users:
       - 6372
-      - 260
+      - 10356
     permissions: {  }
 handlers:
   email:

@@ -1,44 +1,68 @@
-uuid: 0f6f95f3-c069-49f2-9724-649e393268e9
+uuid: 5483fb15-518e-4c53-9bed-9a259fb4fba0
 langcode: fr
 status: open
 dependencies: {  }
 weight: 0
 open: null
 close: null
-uid: 2558
+uid: 7158
 template: false
 archive: false
-id: 54_assemblee_generale_du_rajd
-title: '54-Assemblée générale du RAJD'
+id: 110_formulaire_de_contact_una_eu
+title: '110 - Formulaire de contact Una Europa'
 description: ''
 categories: {  }
 elements: |-
   nom:
     '#type': textfield
-    '#title': NOM
+    '#title': Nom
     '#required': true
+    '#required_error': "Ce champ est obligatoire - Merci d'indiquer votre nom"
   prenom:
     '#type': textfield
     '#title': Prénom
     '#required': true
-  adresse_email:
+    '#required_error': "Ce champ est obligatoire - Merci d'indiquer votre prénom"
+  courriel:
     '#type': textfield
-    '#title': 'Adresse email'
+    '#title': Courriel
     '#required': true
-  qualite:
-    '#type': textfield
-    '#title': Qualité
+    '#required_error': "Ce champ est obligatoire - Merci d'indiquer votre courriel"
+  message:
+    '#type': textarea
+    '#title': Message
     '#required': true
-  institution_de_rattachement:
-    '#type': textfield
-    '#title': 'Institution de rattachement'
+    '#required_error': "Ce champ est obligatoire - Merci d'indiquer votre question"
+  afin_de_securiser_ce_formulaire_vous_pouvez_choisir_l_une_des_de:
+    '#type': radios
+    '#title': "Afin de sécuriser ce formulaire, vous pouvez choisir l'une des deux solutions suivantes :"
+    '#description': "<p>En sélectionnant Google reCAPTCHA, vous consentez à l'utilisation de cette solution et au traitement des données nécessaire à son fonctionnement.</p>"
+    '#options':
+      'Captcha État': 'Captcha État -- Solution conseillée par l’université car elle est respectueuse de vos données personnelles.'
+      'Google reCAPTCHA': 'Google reCAPTCHA -- Solution qui implique la transmission de certaines données à Google, conformément à sa politique de confidentialité.'
     '#required': true
-  presentiel:
-    '#type': checkbox
-    '#title': Présentiel
-  distanciel:
-    '#type': checkbox
-    '#title': Distanciel
+    '#required_error': 'Merci de sélectionner le captcha que vous souhaitez utiliser.'
+    '#options__properties': ''
+  containercaptchetat:
+    '#type': container
+    '#states':
+      visible:
+        ':input[name="afin_de_securiser_ce_formulaire_vous_pouvez_choisir_l_une_des_de"]':
+          value: 'Captcha État'
+    captcha:
+      '#type': captcha
+      '#captcha_type': captchetat/CaptchEtat
+      '#captcha_admin_mode': true
+  containerrecaptcha:
+    '#type': container
+    '#states':
+      visible:
+        ':input[name="afin_de_securiser_ce_formulaire_vous_pouvez_choisir_l_une_des_de"]':
+          value: 'Google reCAPTCHA'
+    captcha_01:
+      '#type': captcha
+      '#captcha_type': recaptcha/reCAPTCHA
+      '#captcha_admin_mode': true
 css: ''
 javascript: ''
 settings:
@@ -223,5 +247,43 @@ access:
     roles: {  }
     users: {  }
     permissions: {  }
-handlers: {  }
+handlers:
+  email:
+    id: email
+    handler_id: email
+    label: Email
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: 0
+    settings:
+      states:
+        - completed
+      to_mail: unaeuropa@univ-paris1.fr
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: _default
+      from_options: {  }
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      subject: _default
+      body: _default
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      html: true
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
 variants: {  }

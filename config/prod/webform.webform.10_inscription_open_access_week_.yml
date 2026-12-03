@@ -1,6 +1,6 @@
 uuid: b703d218-d248-49e3-9355-192b8883c926
 langcode: fr
-status: open
+status: closed
 dependencies: {  }
 weight: 0
 open: null
@@ -42,7 +42,7 @@ elements: |-
     '#required': true
   a_quelle_matinee_d_etude_souhaitez_vous_assister_:
     '#type': checkboxes
-    '#title': 'A quelle(s) matinée(s) d''étude souhaitez-vous assister ?'
+    '#title': "A quelle(s) matinée(s) d'étude souhaitez-vous assister ?"
     '#options':
       'Lundi 13 novembre': 'Lundi 13 novembre'
       'Mardi 14 novembre': 'Mardi 14 novembre'
@@ -60,14 +60,14 @@ elements: |-
     '#options__properties': ''
   terms_of_service:
     '#type': webform_terms_of_service
-    '#title': 'J''accepte les {conditions de service}.'
+    '#title': "J'accepte les {conditions de service}."
     '#required': true
-    '#terms_content': '<p><span class="field-prefix">En soumettant ce formulaire, j''accepte que les informations saisies soient exploitées dans le cadre de mon inscription aux matinées d''étude de la Semaine internationale de l''accès ouvert.</span></p>'
+    '#terms_content': "<p><span class=\"field-prefix\">En soumettant ce formulaire, j'accepte que les informations saisies soient exploitées dans le cadre de mon inscription aux matinées d'étude de la Semaine internationale de l'accès ouvert.</span></p>"
   captcha:
     '#type': captcha
   actions:
     '#type': webform_actions
-    '#title': 'Bouton(s) d''envoi'
+    '#title': "Bouton(s) d'envoi"
     '#submit__label': Soumettre
 css: ''
 javascript: ''
@@ -110,6 +110,7 @@ settings:
   form_access_denied_message: ''
   form_access_denied_attributes: {  }
   form_file_limit: ''
+  form_file_limit_message: ''
   form_attributes: {  }
   form_method: ''
   form_action: ''
@@ -242,7 +243,8 @@ access:
     permissions: {  }
   administer:
     roles: {  }
-    users: {  }
+    users:
+      - 10356
     permissions: {  }
   test:
     roles: {  }
@@ -250,7 +252,8 @@ access:
     permissions: {  }
   configuration:
     roles: {  }
-    users: {  }
+    users:
+      - 10356
     permissions: {  }
 handlers:
   email:

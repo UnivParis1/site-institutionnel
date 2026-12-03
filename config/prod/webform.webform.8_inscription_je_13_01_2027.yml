@@ -1,49 +1,58 @@
-uuid: 418ea77f-4f83-4f45-a012-41a6f50116fd
+uuid: f502c5d1-2407-42d2-919e-5611521ca2b9
 langcode: fr
 status: open
 dependencies: {  }
 weight: 0
 open: null
 close: null
-uid: 1101
+uid: 7845
 template: false
 archive: false
-id: 54_50eme_ea
-title: '54 - 50ème EA'
-description: ''
-categories: {  }
+id: 8_inscription_je_13_01_2027
+title: '8 - Inscription à la journée d''étude "La mise en forme du savoir en droit des assurances : traités, précis et manuels, outils de connaissance et d’affirmation d’une matière"'
+description: '<p>Formulaire d''inscription à la journée d''étude "La mise en forme du savoir en droit des assurances : traités, précis et manuels, outils de connaissance et d’affirmation d’une matière" du 13 janvier 2027.</p>'
+categories:
+  - 'Inscription à un colloque '
 elements: |-
-  nom:
-    '#type': textfield
-    '#title': NOM
-    '#placeholder': DUPONT
-    '#required': true
-  prenom:
+  votreprenom:
     '#type': textfield
     '#title': Prénom
     '#placeholder': Jean
     '#required': true
-  adresse_email:
+    '#required_error': 'Vous devez saisir votre prénom.'
+  nom2:
     '#type': textfield
-    '#title': 'Adresse email'
-    '#placeholder': Jean.Dupont@univ-paris1.fr
+    '#title': Nom
+    '#placeholder': Dupond
     '#required': true
-  qualite:
+    '#required_error': 'Vous devez saisir votre nom.'
+  votre_adresse_de_messagerie:
+    '#type': email
+    '#title': 'Votre adresse de messagerie'
+    '#placeholder': ' jeandupond@mail.com'
+    '#required': true
+    '#required_error': 'Vous devez saisir votre adresse de messagerie.'
+  fonction:
     '#type': textfield
-    '#title': Qualité
-    '#placeholder': Doctorant/Etudiant...
+    '#title': Fonction
+    '#placeholder': 'Étudiant, Enseignant-chercheur, Extérieur à Paris 1'
     '#required': true
-  institution_de_rattachement:
-    '#type': textfield
-    '#title': 'Institution de rattachement'
-    '#placeholder': 'Université Paris 1/EFB...'
-    '#required': true
-  presentiel:
+    '#required_error': 'Vous devez saisir votre fonction.'
+  conditions_d_inscription:
     '#type': checkbox
-    '#title': Présentiel
-  distanciel:
-    '#type': checkbox
-    '#title': Distanciel
+    '#title': "Conditions d'inscription"
+    '#description': '<p>En cochant cette case vous acceptez l’utilisation de ces données personnelles pour la constitution de la liste d’inscription.</p>'
+    '#required': true
+    '#required_error': "Vous devez accepter les conditions d'inscription."
+  actions:
+    '#type': webform_actions
+    '#title': "Bouton(s) d'envoi"
+    '#submit__label': "S'inscrire"
+    '#submit__attributes':
+      class:
+        - form--inline
+        - clearfix
+    '#update_hide': true
 css: ''
 javascript: ''
 settings:
@@ -85,6 +94,7 @@ settings:
   form_access_denied_message: ''
   form_access_denied_attributes: {  }
   form_file_limit: ''
+  form_file_limit_message: ''
   form_attributes: {  }
   form_method: ''
   form_action: ''
@@ -150,8 +160,8 @@ settings:
   draft_pending_multiple_message: ''
   confirmation_type: page
   confirmation_url: ''
-  confirmation_title: 'Merci pour votre inscription.'
-  confirmation_message: "<p>Vous êtes inscrits sur la liste d'attente.</p>"
+  confirmation_title: ''
+  confirmation_message: "<p>Votre demande d'inscription a bien été prise en compte.</p>\r\n\r\n<p>Un mail de confirmation a été envoyé à l'adresse que vous avez saisie.</p>"
   confirmation_attributes: {  }
   confirmation_back: true
   confirmation_back_label: ''
@@ -185,47 +195,96 @@ access:
     roles:
       - anonymous
       - authenticated
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   view_any:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   update_any:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   delete_any:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   purge_any:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   view_own:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   update_own:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   delete_own:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   administer:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   test:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
   configuration:
     roles: {  }
-    users: {  }
+    users:
+      - 10953
     permissions: {  }
-handlers: {  }
+handlers:
+  email_au_demandeur:
+    id: email
+    handler_id: email_au_demandeur
+    label: 'Email au demandeur'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: 0
+    settings:
+      states:
+        - completed
+      to_mail: '[webform_submission:values:votre_adresse_de_messagerie:raw]'
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: ne-pas-repondre@univ-paris1.fr
+      from_options: {  }
+      from_name: ''
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      subject: "Inscription journée d'étude - 13/01/2027"
+      body: '<p>Bonjour,</p><p>Votre inscription à la journée d''étude "La mise en forme du savoir en droit des assurances : traités, précis et manuels, outils de connaissance et d’affirmation d’une matière" a bien été validée.</p>'
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      html: true
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
 variants: {  }
