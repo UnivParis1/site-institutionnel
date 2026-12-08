@@ -1,4 +1,5 @@
-# This migration demonstrates importing from multiple XML files.
+# Job offers from the Beetween XML feed. The feed URL is set by the source
+# plugin from the lmc_recruitment.settings configuration.
 id: recruitment_job
 label: XML feed of jobs
 migration_group: recruitment
@@ -28,15 +29,15 @@ source:
       selector: location/city
     -
       name: rangeMinValue
-      label: City
+      label: Minimum salary
       selector: salary/rangeMinValue
     -
       name: rangeMaxValue
-      label: City
+      label: Maximum salary
       selector: salary/rangeMaxValue
     -
       name: salary_unit
-      label: City
+      label: Salary unit
       selector: salary/unit
     -
       name: body
@@ -54,10 +55,6 @@ source:
       name: email
       label: Application Email
       selector: application/applicationEmail
-    -
-      name: id_beetween
-      label: Beetween ID
-      selector: meta/id
     -
       name: created
       label: Creation date
@@ -189,7 +186,7 @@ process:
   field_job_paris1_site: cf_sites
   field_job_grade: cf_corps
   field_job_contract_type: cf_type_de_contrat
-  field_id_beetween: id_beetween
+  field_id_beetween: id
   field_job_title: job_title
   field_job_application_url: job_application_url
   type:

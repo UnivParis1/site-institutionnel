@@ -1,6 +1,15 @@
 services:
-  lmc_recruitment.event_subscriber:
-    class: Drupal\lmc_recruitment\EventSubscriber\LmcRecruitmentSubscriber
-    arguments: ['@entity_type.manager', '@plugin.manager.migration']
-    tags:
-      - { name: event_subscriber }
+  logger.channel.lmc_recruitment:
+    parent: logger.channel_base
+    arguments: ['lmc_recruitment']
+
+  lmc_recruitment.job_importer:
+    class: Drupal\lmc_recruitment\JobImporter
+    arguments:
+      - '@plugin.manager.migration'
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@state'
+      - '@lock'
+      - '@datetime.time'
+      - '@logger.channel.lmc_recruitment'

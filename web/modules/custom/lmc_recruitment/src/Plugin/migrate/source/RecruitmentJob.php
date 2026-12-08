@@ -4,246 +4,221 @@ declare(strict_types=1);
 
 namespace Drupal\lmc_recruitment\Plugin\migrate\source;
 
+use Drupal\Core\Config\ImmutableConfig;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\migrate\Plugin\MigrateIdMapInterface;
 use Drupal\migrate\Plugin\MigrationInterface;
 use Drupal\migrate\Row;
-use Drupal\migrate_plus\DataParserPluginManager;
 use Drupal\migrate_plus\Plugin\migrate\source\Url;
-use Drupal\node\Entity\Node;
+use Drupal\node\NodeInterface;
 
 /**
- * A URL source plugin, to retrieve category data from a source URI.
+ * Job offers from the Beetween XML feed.
+ *
+ * The feed URL is read from the "xml_uri" key of lmc_recruitment.settings, set
+ * on /admin/config/system/lmc-recruitment. It can be overridden per
+ * environment in settings.php:
+ * @code
+ * $config['lmc_recruitment.settings']['xml_uri'] = 'https://...';
+ * @endcode
  *
  * @MigrateSource(
- *    id = "recruitment_job",
- *    source_module = "lmc_recruitment",
- *  )
+ *   id = "recruitment_job",
+ *   source_module = "lmc_recruitment",
+ * )
  */
 final class RecruitmentJob extends Url {
 
   /**
+   * Coordinates of the Paris 1 sites, used instead of the feed's ones.
+   */
+  private const SITE_COORDINATES = [
+    'Centre Panthéon' => ['48.847024300712896', '2.344046699999996'],
+    'Centre Sorbonne' => ['48.84885679243756', '2.3432904982108083'],
+    'Centre Saint-Charles' => ['48.842034', '2.2804506'],
+    'Centre Soufflot' => ['48.8469194', '2.3421448'],
+    'Centre Lhomond' => ['48.842366', '2.347564'],
+    'Centre Sainte-Barbe' => ['48.847416514360475', '2.3466646533224416'],
+    'Publication de la Sorbonne' => ['48.845358398059936', '2.3425018936385644'],
+    'Centre Pierre-Mendès-France' => ['48.8269527', '2.3648285'],
+    'Campus Royal' => ['48.837303', '2.3455667'],
+    'Campus Condorcet' => ['48.908212', '2.364712'],
+    'Centre Broca' => ['48.8383965', '2.3485557'],
+    'Maison de la philosophie Marin-Mersenne' => ['48.8527955', '2.3352474'],
+    "Maison des Sciences de l'Homme Mondes" => ['48.903179361491425', '2.2119106096799173'],
+    'Centre Ulm' => ['48.8453307', '2.3458013'],
+    'Centre Michelet' => ['48.8424675', '2.3360459'],
+    'Centre de Bourg-la-Reine' => ['48.7785429', '2.3182475'],
+    'Centre de Nogent-sur-Marne' => ['48.83445567847155', '2.4658287962548275'],
+    'Carré Colbert (INHA)' => ['48.8665021', '2.3388301'],
+    'Institut de Géographie' => ['48.8448147305746', '2.342448253005949'],
+    'Maison des sciences économiques' => ['48.835458488823384', '2.3581823854389317'],
+    'Maison internationale' => ['48.8351006', '2.3441017'],
+    'Maison des Sciences de la Communication' => ['48.8354425', '2.3502799'],
+    'Centre Malher' => ['48.855951', '2.3611887'],
+    'Centre Censier' => ['48.8399787', '2.3542965'],
+    'Campus La Chapelle' => ['48.899215742826016', '2.359420794844716'],
+    'Centre Cujas' => ['48.84739925097855', '2.3454546999999875'],
+  ];
+
+  /**
+   * Labels of the salary units (salary/unit).
+   */
+  private const SALARY_UNITS = [
+    'YEAR' => 'an(s)',
+    'MONTH' => 'mois',
+    'WEEK' => 'semaine',
+    'DAY' => 'jour',
+    'HOUR' => 'heure',
+  ];
+
+  /**
+   * Labels of the contract duration units (contract/durationUnit).
+   */
+  private const DURATION_UNITS = [
+    'YEAR' => 'an',
+    'MONTH' => 'mois',
+    'WEEK' => 'semaine(s)',
+    'DAY' => 'jour(s)',
+  ];
+
+  /**
+   * Values of cf_nature_de_l_emploi, normalized.
+   */
+  private const JOB_TYPES = [
+    'emploi ouvert aux fonctionnaires' => 'Emploi ouvert aux fonctionnaires',
+    'emploi uniquement ouvert aux fonctionnaires' => 'Emploi ouvert aux fonctionnaires',
+    'emploi ouvert aux contractuels' => 'Emploi ouvert aux contractuels',
+    'emploi uniquement ouvert aux contractuels' => 'Emploi ouvert aux contractuels',
+    'emploi ouvert aux fonctionnaires et/ou aux contractuels' => 'Emploi ouvert aux fonctionnaires et/ou aux contractuels',
+  ];
+
+  /**
+   * The entity type manager.
+   */
+  private EntityTypeManagerInterface $entityTypeManager;
+
+  /**
+   * The module settings.
+   */
+  private ImmutableConfig $settings;
+
+  /**
    * {@inheritdoc}
    */
-  function __construct(array $configuration, $plugin_id, $plugin_definition, MigrationInterface $migration, DataParserPluginManager $parserPluginManager) {
-    // Expose XML's URI here and not in the migration's config file.
-    // This allows easier alteration. We could get this URI from the settings.php
-    // file. This could also be different accross envs.
-    //
-    // In settings.php or settings.local.php, do the following :
-    // $config['lmc_recruitment.settings']['xml_uri'] = 'https://...';
-    $config = \Drupal::config('lmc_recruitment.settings');
-    $xml_uri = $config->get('xml_uri');
-    if ($xml_uri === NULL) {
-      $xml_uri = 'https://partners.beetween.com/WeaselWeb/xen/feed/generic?on=custom-connector-6s55g75D9333&opt_custom_connector_uuid=019dabdc-41f0-70dc-9514-596d995db998&opt_tc=5k';
-    }
+  public static function create($container, array $configuration, $plugin_id, $plugin_definition, ?MigrationInterface $migration = NULL) {
+    $settings = $container->get('config.factory')->get('lmc_recruitment.settings');
+    $xml_uri = $settings->get('xml_uri');
+    $configuration['urls'] = $xml_uri ? [$xml_uri] : [];
 
-    $configuration['urls'][] = $xml_uri;
-    parent::__construct($configuration, $plugin_id, $plugin_definition, $migration, $parserPluginManager);
+    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition, $migration);
+    $instance->entityTypeManager = $container->get('entity_type.manager');
+    $instance->settings = $settings;
+    return $instance;
   }
 
   /**
    * {@inheritdoc}
    */
-  function prepareRow(Row $row) {
-    if (!empty($row->getIdMap()['destid1'])) {
-      // Load current entity (lastest revision)
-      $nid = $row->getIdMap()['destid1'];
-      $vid = \Drupal::entityTypeManager()
-        ->getStorage('node')
-        ->getLatestRevisionId($nid);
-      $node = \Drupal::entityTypeManager()
-        ->getStorage('node')
-        ->loadRevision($vid);
-     if ($node) {
-       if ($node->field_job_unsync->value === "1") {
-         return FALSE;
-       }
-       if (\Drupal::config('lmc_recruitment.settings')->get('ignore_date') !== 1) {
-         $node_last_time = $node->getChangedTime();
-         $beetween_last_time = $row->getSourceProperty('last_modification_date');
-         $beetween_last_time = strtotime($beetween_last_time);
-         if ($beetween_last_time < $node_last_time) {
-           return FALSE;
-         }
-       }
-
-     }
+  public function prepareRow(Row $row) {
+    if ($this->isManagedLocally($row)) {
+      // Record the row as "ignored" (its node is kept in the map), so that it
+      // is not taken for an offer removed from the feed.
+      $this->idMap->saveIdMapping($row, [], MigrateIdMapInterface::STATUS_IGNORED);
+      return FALSE;
     }
 
-    $range_min_value = $row->getSourceProperty('rangeMinValue');
-    $range_min_value = round((float)$range_min_value);
-    $range_max_value = $row->getSourceProperty('rangeMaxValue');
-    $range_max_value = round((float)$range_max_value);
-
-    $salary_unit = $row->getSourceProperty('salary_unit');
-    $salary_unit = match($salary_unit) {
-      'MONTH' => 'mois',
-      default => 'an(s)',
-    };
-    $job_type = $row->getSourceProperty('cf_nature_de_l_emploi');
-    $job_type = match($job_type) {
-      'Emploi ouvert aux fonctionnaires' => 'Emploi ouvert aux fonctionnaires',
-      'Emploi uniquement ouvert aux fonctionnaires' => 'Emploi ouvert aux fonctionnaires',
-      'Emploi ouvert aux contractuels' => 'Emploi ouvert aux contractuels',
-      'Emploi uniquement ouvert aux contractuels' => 'Emploi ouvert aux contractuels',
-      'Emploi ouvert aux fonctionnaires et/ou aux contractuels' => 'Emploi ouvert aux fonctionnaires et/ou aux contractuels',
-      'emploi ouvert aux fonctionnaires et/ou aux contractuels' => 'Emploi ouvert aux fonctionnaires et/ou aux contractuels',
-      default => '',
-    };
-    $row->setSourceProperty('cf_nature_de_l_emploi', $job_type);
-
-    $salary_range = $range_min_value . ' à ' . $range_max_value . '€ brut / ' . $salary_unit;
-    $row->setSourceProperty('_rangeMinValue', $range_min_value);
-    $row->setSourceProperty('_rangeMaxValue', $range_max_value);
-    $row->setSourceProperty('_salary_unit', $salary_unit);
-    $row->setSourceProperty('_salary_range', $salary_range);
+    $row->setSourceProperty('_salary_range', $this->salaryRange($row));
 
     $experience = $row->getSourceProperty('experience');
-    if ($experience > 0) {
-      $experience = round((float) $experience) . ' an(s)';
-      $row->setSourceProperty('_experience', $experience);
-    }
-    else {
-      $row->setSourceProperty('_experience', NULL);
-    }
+    $row->setSourceProperty('_experience', is_numeric($experience) && (float) $experience > 0
+      ? round((float) $experience) . ' an(s)'
+      : NULL);
 
-    $contract = $row->getSourceProperty('contract');
-
-    $contractUnit = $row->getSourceProperty('contractUnit');
-    $contractUnit = match($contractUnit) {
-      'MONTH' => 'mois',
-      default => 'an',
-    };
-
-    if (!empty($contract)) {
-      $row->setSourceProperty('_contract_duration', $contract . ' ' . $contractUnit);
+    $duration = $row->getSourceProperty('contract');
+    if (is_numeric($duration) && (float) $duration > 0) {
+      $unit = $row->getSourceProperty('contractUnit');
+      $row->setSourceProperty('_contract_duration', $duration . ' ' . (self::DURATION_UNITS[(string) $unit] ?? 'an'));
     }
     else {
       $row->setSourceProperty('_contract_duration', NULL);
     }
-    // Set the Moderation State on the source for processing.
-    $row->setSourceProperty('moderation_state', 'published');
+
+    $job_type = $row->getSourceProperty('cf_nature_de_l_emploi');
+    $row->setSourceProperty('cf_nature_de_l_emploi', is_string($job_type)
+      ? (self::JOB_TYPES[mb_strtolower(trim($job_type))] ?? '')
+      : '');
 
     $service = $row->getSourceProperty('service');
     if (is_array($service)) {
-      $service = implode(' / ', $service);
+      $row->setSourceProperty('service', implode(' / ', $service));
     }
-    $row->setSourceProperty('service', $service);
 
-    // LHE - suppr 5k car inclus dans le flux xml.
-    $row->setSourceProperty('email', $row->getSourceProperty('email'));
-
-    // Do not rely on Lat/Lon provided by XML file.
-    $center = $row->getSourceProperty('cf_sites');
-    switch ($center) {
-      case 'Centre Panthéon':
-        $row->setSourceProperty('latitude', '48.847024300712896');
-        $row->setSourceProperty('longitude', '2.344046699999996');
-        break;
-      case 'Centre Sorbonne':
-        $row->setSourceProperty('latitude', '48.84885679243756');
-        $row->setSourceProperty('longitude', '2.3432904982108083');
-        break;
-      case 'Centre Saint-Charles':
-        $row->setSourceProperty('latitude', '48.842034');
-        $row->setSourceProperty('longitude', '2.2804506');
-        break;
-      case 'Centre Soufflot':
-        $row->setSourceProperty('latitude', '48.8469194');
-        $row->setSourceProperty('longitude', '2.3421448');
-        break;
-      case 'Centre Lhomond':
-        $row->setSourceProperty('latitude', '48.842366');
-        $row->setSourceProperty('longitude', '2.347564');
-        break;
-      case 'Centre Sainte-Barbe':
-        $row->setSourceProperty('latitude', '48.847416514360475');
-        $row->setSourceProperty('longitude', '2.3466646533224416');
-        break;
-      case 'Publication de la Sorbonne':
-        $row->setSourceProperty('latitude', '48.845358398059936');
-        $row->setSourceProperty('longitude', '2.3425018936385644');
-        break;
-      case 'Centre Pierre-Mendès-France':
-        $row->setSourceProperty('latitude', '48.8269527');
-        $row->setSourceProperty('longitude', '2.3648285');
-        break;
-      case 'Campus Royal':
-        $row->setSourceProperty('latitude', '48.837303');
-        $row->setSourceProperty('longitude', '2.3455667');
-        break;
-      case 'Campus Condorcet':
-        $row->setSourceProperty('latitude', '48.908212');
-        $row->setSourceProperty('longitude', '2.364712');
-        break;
-      case 'Centre Broca':
-        $row->setSourceProperty('latitude', '48.8383965');
-        $row->setSourceProperty('longitude', '2.3485557');
-        break;
-      case 'Maison de la philosophie Marin-Mersenne':
-        $row->setSourceProperty('latitude', '48.8527955');
-        $row->setSourceProperty('longitude', '2.3352474');
-        break;
-      case "Maison des Sciences de l'Homme Mondes":
-        $row->setSourceProperty('latitude', '48.903179361491425');
-        $row->setSourceProperty('longitude', '2.2119106096799173');
-        break;
-      case 'Centre Ulm':
-        $row->setSourceProperty('latitude', '48.8453307');
-        $row->setSourceProperty('longitude', '2.3458013');
-        break;
-      case 'Centre Michelet':
-        $row->setSourceProperty('latitude', '48.8424675');
-        $row->setSourceProperty('longitude', '2.3360459');
-        break;
-      case 'Centre de Bourg-la-Reine':
-        $row->setSourceProperty('latitude', '48.7785429');
-        $row->setSourceProperty('longitude', '2.3182475');
-        break;
-      case 'Centre de Nogent-sur-Marne':
-        $row->setSourceProperty('latitude', '48.83445567847155');
-        $row->setSourceProperty('longitude', '2.4658287962548275');
-        break;
-      case 'Carré Colbert (INHA)':
-        $row->setSourceProperty('latitude', '48.8665021');
-        $row->setSourceProperty('longitude', '2.3388301');
-        break;
-      case 'Institut de Géographie':
-        $row->setSourceProperty('latitude', '48.8448147305746');
-        $row->setSourceProperty('longitude', '2.342448253005949');
-        break;
-      case 'Maison des sciences économiques':
-        $row->setSourceProperty('latitude', '48.835458488823384');
-        $row->setSourceProperty('longitude', '2.3581823854389317');
-        break;
-      case 'Maison internationale':
-        $row->setSourceProperty('latitude', '48.8351006');
-        $row->setSourceProperty('longitude', '2.3441017');
-        break;
-      case 'Maison des Sciences de la Communication':
-        $row->setSourceProperty('latitude', '48.8354425');
-        $row->setSourceProperty('longitude', '2.3502799');
-        break;
-      case 'Centre Malher':
-        $row->setSourceProperty('latitude', '48.855951');
-        $row->setSourceProperty('longitude', '2.3611887');
-        break;
-      case 'Centre Censier':
-        $row->setSourceProperty('latitude', '48.8399787');
-        $row->setSourceProperty('longitude', '2.3542965');
-        break;
-      case 'Campus La Chapelle':
-        $row->setSourceProperty('latitude', '48.899215742826016');
-        $row->setSourceProperty('longitude', '2.359420794844716');
-        break;
-      case 'Centre Cujas':
-        $row->setSourceProperty('latitude', '48.84739925097855');
-        $row->setSourceProperty('longitude', '2.3454546999999875');
-        break;
-      default:
-        // Do nothing. It will take the Lat/Lon from the XML.
+    // Do not rely on the coordinates of the feed for the known sites.
+    $site = $row->getSourceProperty('cf_sites');
+    if (is_string($site) && isset(self::SITE_COORDINATES[$site])) {
+      [$latitude, $longitude] = self::SITE_COORDINATES[$site];
+      $row->setSourceProperty('latitude', $latitude);
+      $row->setSourceProperty('longitude', $longitude);
     }
 
     return parent::prepareRow($row);
+  }
+
+  /**
+   * Tells whether the offer must not be updated from the feed.
+   *
+   * That is when it is marked "unsync", or, unless the "ignore_date" setting
+   * is on, when it was changed on the site after its last change in Beetween.
+   */
+  private function isManagedLocally(Row $row): bool {
+    $nid = $row->getIdMap()['destid1'] ?? NULL;
+    if (empty($nid)) {
+      return FALSE;
+    }
+
+    $storage = $this->entityTypeManager->getStorage('node');
+    $vid = $storage->getLatestRevisionId($nid);
+    $node = $vid ? $storage->loadRevision($vid) : NULL;
+    if (!$node instanceof NodeInterface) {
+      return FALSE;
+    }
+
+    if ($node->hasField('field_job_unsync') && (bool) $node->get('field_job_unsync')->value) {
+      return TRUE;
+    }
+
+    if (!$this->settings->get('ignore_date')) {
+      $beetween_time = strtotime((string) $row->getSourceProperty('last_modification_date'));
+      if ($beetween_time !== FALSE && $beetween_time < $node->getChangedTime()) {
+        return TRUE;
+      }
+    }
+
+    return FALSE;
+  }
+
+  /**
+   * Builds the salary text, or NULL when the feed has no salary.
+   */
+  private function salaryRange(Row $row): ?string {
+    $min = round((float) $row->getSourceProperty('rangeMinValue'));
+    $max = round((float) $row->getSourceProperty('rangeMaxValue'));
+    $unit = self::SALARY_UNITS[(string) $row->getSourceProperty('salary_unit')] ?? 'an(s)';
+
+    if ($min > 0 && $max > 0) {
+      $range = $min == $max ? $min : $min . ' à ' . $max;
+    }
+    elseif ($min > 0) {
+      $range = 'À partir de ' . $min;
+    }
+    elseif ($max > 0) {
+      $range = "Jusqu'à " . $max;
+    }
+    else {
+      return NULL;
+    }
+    return $range . '€ brut / ' . $unit;
   }
 
 }

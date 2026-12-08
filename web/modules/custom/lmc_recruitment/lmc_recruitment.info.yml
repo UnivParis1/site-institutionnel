@@ -1,8 +1,12 @@
 name: 'LMC Recrutement'
 type: module
-description: 'Import job offers from beetween'
+description: 'Import job offers from Beetween'
 package: LMC
 core_version_requirement: ^10 || ^11
+configure: lmc_recruitment.settings
 dependencies:
+  - drupal:node
+  - drupal:content_moderation
   - migrate:migrate
   - migrate_plus:migrate_plus
+  - webform:webform

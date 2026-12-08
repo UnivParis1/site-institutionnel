@@ -1,68 +1,73 @@
 <?php
 
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\migrate\MigrateExecutable;
-use Drupal\migrate\MigrateMessage;
-use Drupal\migrate\Plugin\MigrationInterface;
-use Drupal\node\Entity\Node;
-use Drupal\webform\Utility\WebformFormHelper;
+/**
+ * @file
+ * Hooks for the LMC Recrutement module.
+ */
 
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeInterface;
+use Drupal\webform\Utility\WebformFormHelper;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Implements hook_form_FORM_ID_alter().
+ *
+ * The application form is reached with "?job=<nid>". The recipient address is
+ * taken from that offer on the server: it is neither rendered in the page nor
+ * read from the submitted values, so it cannot be changed by the visitor.
  */
 function lmc_recruitment_form_webform_submission_job_submit_application_add_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  $email = _lmc_recruitment_job_offer_email(\Drupal::request()->query->get('job'));
+  if ($email === NULL) {
+    throw new AccessDeniedHttpException();
+  }
+
   // Flattening the elements makes it much easier to access nested elements.
   $elements = &WebformFormHelper::flattenElements($form['elements']);
-
-  // Get query parameter 'job' from URL.
-  $request = \Drupal::request();
-  $job_id = $request->query->get('job');
-
-  if ($job_id) {
-    // Load the node by ID.
-    $node = Node::load($job_id);
-
-    if ($node && $node->bundle() === 'offer' && !$node->field_email_address->isEmpty()) {
-      $elements['job_offer_email']['#default_value'] = $node->field_email_address->value;
-    }
-    else {
-      // Node not found or wrong type - deny access.
-      throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
-    }
-  }
-  else {
-    // No job query string - deny access.
-    throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
+  if (isset($elements['job_offer_email'])) {
+    // A "value" element is never rendered, and the Form API always uses its
+    // #value instead of the request input.
+    $elements['job_offer_email']['#type'] = 'value';
+    $elements['job_offer_email']['#value'] = $email;
   }
 
-  // Some basic stylling.
+  // The form depends on the offer given in the query string.
+  $form['#cache']['contexts'][] = 'url.query_args:job';
+
+  // Some basic styling.
   $form['#attributes']['class'][] = 'grid-container';
   $form['#attached']['library'][] = 'lmc_recruitment/lmc_recruitment';
+}
 
+/**
+ * Returns the application address of a published job offer.
+ *
+ * @param mixed $nid
+ *   The node ID from the query string.
+ *
+ * @return string|null
+ *   The address, or NULL if the node is not a published offer or has no
+ *   address. Node access is not checked: the offers belong to a micro site
+ *   (site_id), which denies them to visitors of the main site.
+ */
+function _lmc_recruitment_job_offer_email($nid): ?string {
+  if (!is_scalar($nid) || !ctype_digit((string) $nid)) {
+    return NULL;
+  }
+  $node = \Drupal::entityTypeManager()->getStorage('node')->load($nid);
+  if (!$node instanceof NodeInterface
+    || $node->bundle() !== 'offer'
+    || !$node->isPublished()
+    || $node->get('field_email_address')->isEmpty()) {
+    return NULL;
+  }
+  return $node->get('field_email_address')->value;
 }
 
 /**
  * Implements hook_cron().
  */
 function lmc_recruitment_cron() {
-  // Get the migration plugin manager service.
-  $pluginManagerMigration = \Drupal::service('plugin.manager.migration');
-
-  /** @var \Drupal\migrate\Plugin\MigrationInterface $offerMigration */
-  $offerMigration = $pluginManagerMigration->createInstance('recruitment_job');
-
-  $status = $offerMigration->getStatus();
-  if ($status == MigrationInterface::STATUS_IDLE) {
-    \Drupal::logger('lmc_recruitment')->info(t('Migration @id is already Idle', ['@id' => $offerMigration->id()]));
-  } else {
-    $offerMigration->setStatus(MigrationInterface::STATUS_IDLE);
-    \Drupal::logger('lmc_recruitment')->info(t('Migration @id reset to Idle', ['@id' => $offerMigration->id()]));
-  }
-
-  $offerMigration->getIdMap()->prepareUpdate();
-  $offerMigrationExecutable = new MigrateExecutable($offerMigration, new MigrateMessage());
-
-  // Run the migration.
-  $result = $offerMigrationExecutable->import();
+  \Drupal::service('lmc_recruitment.job_importer')->import();
 }
