@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2fdc72d01e484bcd12bf11ce70f31248",
+    "content-hash": "1668eedb1ca8ea463db51a1b82abdc90",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -7361,7 +7361,7 @@
                 "shasum": "cfac90ac78c0c7c33947b7e6d1d81a7633f73b16"
             },
             "require": {
-                "drupal/core": "^9.4 || ^10",
+                "drupal/core": "^8 || ^9 || ^10 || ^11 || ^12",
                 "drupal/micro_site": "*",
                 "drupal/pathauto": "*"
             },
@@ -7393,12 +7393,14 @@
             "description": "Allows distinct path aliases per micro site.",
             "homepage": "https://www.drupal.org/project/micro_path",
             "keywords": [
+                "Developer tools",
                 "Drupal"
             ],
             "support": {
                 "source": "http://cgit.drupalcode.org/micro_path",
                 "issues": "https://www.drupal.org/project/issues/micro_path"
-            }
+            },
+            "published-time": "2024-02-16T14:48:33+00:00"
         },
         {
             "name": "drupal/micro_site",
@@ -12715,6 +12717,69 @@
             "time": "2026-07-21T11:56:06+00:00"
         },
         {
+            "name": "mglaman/composer-drupal-lenient",
+            "version": "2.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mglaman/composer-drupal-lenient.git",
+                "reference": "7bfe79bfcccf1b0f3dafee7e36468dccfc2e56bb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mglaman/composer-drupal-lenient/zipball/7bfe79bfcccf1b0f3dafee7e36468dccfc2e56bb",
+                "reference": "7bfe79bfcccf1b0f3dafee7e36468dccfc2e56bb",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^2.0",
+                "php": ">=8.3"
+            },
+            "require-dev": {
+                "composer/composer": "^2.3",
+                "drupal/core": "^11 || ^12",
+                "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan": "^1.6",
+                "phpstan/phpstan-phpunit": "^1.1",
+                "phpstan/phpstan-strict-rules": "^1.2",
+                "phpunit/phpunit": "^9.5",
+                "squizlabs/php_codesniffer": "^3.6"
+            },
+            "type": "composer-plugin",
+            "extra": {
+                "class": "ComposerDrupalLenient\\Plugin"
+            },
+            "autoload": {
+                "files": [
+                    "src/autoload.php"
+                ],
+                "psr-4": {
+                    "ComposerDrupalLenient\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Matt Glaman",
+                    "email": "nmd.matt@gmail.com"
+                }
+            ],
+            "support": {
+                "issues": "https://github.com/mglaman/composer-drupal-lenient/issues",
+                "source": "https://github.com/mglaman/composer-drupal-lenient/tree/2.0.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/mglaman",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-03-20T20:28:20+00:00",
+            "published-time": "2026-03-20T20:29:20+00:00"
+        },
+        {
             "name": "nikic/php-parser",
             "version": "v5.9.0",
             "source": {
@@ -17798,7 +17863,6 @@
         "drupal/menu_breadcrumb": 15,
         "drupal/micro_menu": 15,
         "drupal/micro_node": 15,
-        "drupal/micro_path": 15,
         "drupal/micro_site": 15,
         "drupal/micro_taxonomy": 15,
         "drupal/micro_theme": 15,
