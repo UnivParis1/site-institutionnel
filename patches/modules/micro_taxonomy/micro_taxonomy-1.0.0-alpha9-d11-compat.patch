@@ -1,0 +1,111 @@
+diff --git a/config/optional/views.view.site_taxonomy_term.yml b/config/optional/views.view.site_taxonomy_term.yml
+index 9cd4af8..48c65fd 100644
+--- a/config/optional/views.view.site_taxonomy_term.yml
++++ b/config/optional/views.view.site_taxonomy_term.yml
+@@ -372,7 +372,6 @@ display:
+           default_argument_type: site
+           default_argument_options:
+             site: false
+-          default_argument_skip_url: false
+           summary_options:
+             base_path: ''
+             count: true
+@@ -410,7 +409,6 @@ display:
+           default_argument_options:
+             index: 3
+             use_alias: false
+-          default_argument_skip_url: false
+           summary_options:
+             base_path: ''
+             count: true
+@@ -663,7 +661,6 @@ display:
+           default_argument_type: site
+           default_argument_options:
+             site: false
+-          default_argument_skip_url: false
+           summary_options:
+             base_path: ''
+             count: true
+@@ -698,7 +695,6 @@ display:
+           default_argument_options:
+             index: 3
+             use_alias: false
+-          default_argument_skip_url: false
+           summary_options:
+             base_path: ''
+             count: true
+diff --git a/micro_taxonomy.info.yml b/micro_taxonomy.info.yml
+index 7e3a57e..7c5a993 100644
+--- a/micro_taxonomy.info.yml
++++ b/micro_taxonomy.info.yml
+@@ -1,7 +1,7 @@
+ name: Micro taxonomy
+ type: module
+ description: Manage taxonomy per site
+-core_version_requirement: ^9.2 || ^10
++core_version_requirement: ^10.3 || ^11
+ package: 'Micro Site'
+ dependencies:
+   - micro_site:micro_site
+diff --git a/micro_taxonomy.module b/micro_taxonomy.module
+index 5e5db97..2bca219 100644
+--- a/micro_taxonomy.module
++++ b/micro_taxonomy.module
+@@ -136,6 +136,7 @@ function micro_taxonomy_site_update(EntityInterface $entity) {
+  */
+ function micro_taxonomy_site_delete(EntityInterface $entity) {
+   $query = \Drupal::entityQuery('taxonomy_term')
++    ->accessCheck(FALSE)
+     ->condition('site_id', $entity->id());
+   $result = $query->execute();
+   if ($result) {
+diff --git a/src/Form/SiteVocabularyForm.php b/src/Form/SiteVocabularyForm.php
+index 91ffe27..d7f08ae 100644
+--- a/src/Form/SiteVocabularyForm.php
++++ b/src/Form/SiteVocabularyForm.php
+@@ -62,10 +62,11 @@ class SiteVocabularyForm extends VocabularyForm {
+    * {@inheritdoc}
+    */
+   public function save(array $form, FormStateInterface $form_state) {
+-    parent::save($form, $form_state);
++    $result = parent::save($form, $form_state);
+     if ($this->negotiator->getActiveSite()) {
+       $form_state->setRedirectUrl(Url::fromRoute('<current>'));
+     }
++    return $result;
+   }
+ 
+ 
+diff --git a/src/Plugin/EntityReferenceSelection/SiteVocabularyTermSelection.php b/src/Plugin/EntityReferenceSelection/SiteVocabularyTermSelection.php
+index 69c57f1..9af05ba 100644
+--- a/src/Plugin/EntityReferenceSelection/SiteVocabularyTermSelection.php
++++ b/src/Plugin/EntityReferenceSelection/SiteVocabularyTermSelection.php
+@@ -69,13 +69,13 @@ class SiteVocabularyTermSelection extends TermSelection {
+     $unpublished_terms = [];
+     if ($vocabulary = Vocabulary::load($bundle_name)) {
+       /** @var \Drupal\taxonomy\TermInterface[] $terms */
+-      if ($terms = $this->entityManager->getStorage('taxonomy_term')->loadTree($vocabulary->id(), 0, NULL, TRUE)) {
++      if ($terms = $this->entityTypeManager->getStorage('taxonomy_term')->loadTree($vocabulary->id(), 0, NULL, TRUE)) {
+         foreach ($terms as $term) {
+           if (!$has_admin_access && (!$term->isPublished() || in_array($term->parent->target_id, $unpublished_terms))) {
+             $unpublished_terms[] = $term->id();
+             continue;
+           }
+-          $options[$vocabulary->id()][$term->id()] = str_repeat('-', $term->depth) . Html::escape($this->entityManager->getTranslationFromContext($term)->label());
++          $options[$vocabulary->id()][$term->id()] = str_repeat('-', $term->depth) . Html::escape($this->entityRepository->getTranslationFromContext($term)->label());
+         }
+       }
+     }
+@@ -105,9 +105,10 @@ class SiteVocabularyTermSelection extends TermSelection {
+   protected function buildEntityQuery($match = NULL, $match_operator = 'CONTAINS') {
+     $configuration = $this->getConfiguration();
+     $target_type = $configuration['target_type'];
+-    $entity_type = $this->entityManager->getDefinition($target_type);
++    $entity_type = $this->entityTypeManager->getDefinition($target_type);
+ 
+-    $query = $this->entityManager->getStorage($target_type)->getQuery();
++    $query = $this->entityTypeManager->getStorage($target_type)->getQuery();
++    $query->accessCheck(TRUE);
+ 
+     // Override the target bundle by the site's vocabulary.
+     $target_bundle = $this->getSiteVocabulary();
