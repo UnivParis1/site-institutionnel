@@ -228,9 +228,16 @@
             "drupal/micro_path": {
                 "Compatibilité Drupal 11 (info.yml + return manquants)": "patches/modules/micro_path/micro_path-1.0.0-alpha8-d11-compat.patch"
             },
-            "drupal/micro_theme": [
-                "patches/modules/micro_theme/micro_theme-focal_point_issue.patch"
-            ],
+            "drupal/micro_taxonomy": {
+                "Compatibilité Drupal 11 (entityManager, accessCheck, save(), vue)": "patches/modules/micro_taxonomy/micro_taxonomy-1.0.0-alpha9-d11-compat.patch"
+            },
+            "drupal/micro_user": {
+                "Compatibilité Drupal 11 (info.yml)": "patches/modules/micro_user/micro_user-1.0.0-alpha5-d11-compat.patch"
+            },
+            "drupal/micro_theme": {
+                "Compatibilité Drupal 11 (merge request 3, Project Update Bot)": "patches/modules/micro_theme/micro_theme-1.0.0-alpha7-d11-compat-mr3.patch",
+                "Focal point": "patches/modules/micro_theme/micro_theme-focal_point_issue.patch"
+            },
 	    "drupal/entity_reference_revisions": ["https://git.drupalcode.org/-/project/19203/uploads/a41101903759d247f4d8732180dfdb98/entity_reference_revisions-3150084-77.patch"],
 	    "drupal/paragraphs": ["https://www.drupal.org/files/issues/2026-04-01/paragraphs-3150084-70-non-translatable-fields.patch"],
 	    "drupal/paragraphs_features" : ["patches/allow_adminimal_theme.patch"],
@@ -238,7 +245,10 @@
         },
         "drupal-lenient": {
             "allowed-list": [
-                "drupal/micro_path"
+                "drupal/micro_path",
+                "drupal/micro_theme",
+                "drupal/micro_taxonomy",
+                "drupal/micro_user"
             ]
         },
         "composer-exit-on-patch-failure": true,
