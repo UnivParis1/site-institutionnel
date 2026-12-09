@@ -1,0 +1,26 @@
+diff --git a/micro_theme.info.yml b/micro_theme.info.yml
+index 22b8842..deefbd6 100644
+--- a/micro_theme.info.yml
++++ b/micro_theme.info.yml
+@@ -1,7 +1,7 @@
+ name: 'Micro Theme'
+ type: module
+ description: 'This modules allows a micro site to select a theme to be used.'
+-core_version_requirement: ^9.2 || ^10
++core_version_requirement: ^10.2 || ^11
+ package: 'Micro Site'
+ dependencies:
+   - micro_site:micro_site
+diff --git a/micro_theme.module b/micro_theme.module
+index e983e30..8b5f78f 100644
+--- a/micro_theme.module
++++ b/micro_theme.module
+@@ -222,7 +222,7 @@ function micro_theme_preprocess_image_widget(&$variables) {
+   $variables['attributes'] = array('class' => array('image-widget', 'js-form-managed-file', 'form-managed-file', 'clearfix'));
+   if (!empty($element['fids']['#value'])) {
+     $file = reset($element['#files']);
+-    $element['file_' . $file->id()]['filename']['#suffix'] = ' <span class="file-size">(' . format_size($file->getSize()) . ')</span> ';
++    $element['file_' . $file->id()]['filename']['#suffix'] = ' <span class="file-size">(' . \Drupal\Component\Utility\DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '10.2.0', fn() => \Drupal\Core\StringTranslation\ByteSizeMarkup::create($file->getSize()), fn() => format_size($file->getSize())) . ')</span> ';
+     $file_variables = array(
+       'style_name' => $element['#preview_image_style'],
+       'uri' => $file->getFileUri(),
