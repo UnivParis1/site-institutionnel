@@ -1,0 +1,35 @@
+diff --git a/micro_path.info.yml b/micro_path.info.yml
+index fc8f0b3..0543252 100644
+--- a/micro_path.info.yml
++++ b/micro_path.info.yml
+@@ -1,7 +1,7 @@
+ name: 'Micro Path'
+ description: 'Allows distinct path aliases per micro site.'
+ type: module
+-core_version_requirement: ^9.4 || ^10
++core_version_requirement: ^10.3 || ^11
+ package: 'Micro Site'
+ dependencies:
+   - drupal:path
+diff --git a/src/MicroPathHelper.php b/src/MicroPathHelper.php
+index 32f75d7..785c874 100755
+--- a/src/MicroPathHelper.php
++++ b/src/MicroPathHelper.php
+@@ -131,6 +131,8 @@ class MicroPathHelper {
+       // If no actions we just tack it on to the form submit handlers.
+       $form['#submit'][] = [$this, 'submitEntityForm'];
+     }
++
++    return $form;
+   }
+ 
+   /**
+@@ -193,6 +195,8 @@ class MicroPathHelper {
+         ]
+       ],
+     ];
++
++    return $element;
+   }
+ 
+   /**

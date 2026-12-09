@@ -102,7 +102,7 @@
         "drupal/metatag": "^2.0",
         "drupal/micro_menu": "^1.0@alpha",
         "drupal/micro_node": "^1.0@alpha",
-        "drupal/micro_path": "^1.0@alpha",
+        "drupal/micro_path": "1.0.0-alpha8",
         "drupal/micro_site": "^1.0@alpha",
         "drupal/micro_taxonomy": "^1.0@alpha",
         "drupal/micro_theme": "^1.0@alpha",
@@ -159,6 +159,7 @@
         "drupal/zammad_webform_handler": "^1.0@beta",
         "drush/drush": "^12",
         "enyo/dropzone": "^5.8",
+        "mglaman/composer-drupal-lenient": "^2.0",
         "ruflin/elastica": "^7.3",
         "symfony/filesystem": "^6.4",
         "vlucas/phpdotenv": "^2.4",
@@ -187,7 +188,8 @@
             "zaporylie/composer-drupal-optimizations": true,
             "drupal/core-project-message": true,
             "wikimedia/composer-merge-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "mglaman/composer-drupal-lenient": true
         }
     },
     "autoload": {
@@ -223,6 +225,9 @@
             "drupal/ics_field" : [
                 "https://www.drupal.org/files/issues/2022-05-24/ics_field-if_file_exists-3267032_3.patch"
             ],
+            "drupal/micro_path": {
+                "Compatibilité Drupal 11 (info.yml + return manquants)": "patches/modules/micro_path/micro_path-1.0.0-alpha8-d11-compat.patch"
+            },
             "drupal/micro_theme": [
                 "patches/modules/micro_theme/micro_theme-focal_point_issue.patch"
             ],
@@ -230,6 +235,11 @@
 	    "drupal/paragraphs": ["https://www.drupal.org/files/issues/2026-04-01/paragraphs-3150084-70-non-translatable-fields.patch"],
 	    "drupal/paragraphs_features" : ["patches/allow_adminimal_theme.patch"],
             "drupal/content_translation" : "https://www.drupal.org/files/issues/2021-06-06/2941092-23.patch"
+        },
+        "drupal-lenient": {
+            "allowed-list": [
+                "drupal/micro_path"
+            ]
         },
         "composer-exit-on-patch-failure": true,
         "patchLevel": {
