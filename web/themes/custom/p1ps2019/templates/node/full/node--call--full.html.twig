@@ -74,14 +74,13 @@
 <div id="breadcrumbs">
     {{ drupal_block('system_breadcrumb_block') }}
 </div>
-<div class="grid-container call-toggle">
-    {# <label for="call-toggle-language">
-        {{ 'This content is also available in English language. Click below. '|t }}
-    </label> #}    
-    <span class="en h5-style">{{ "Click here to see this content in english"|t }}</span>
-    <span class="fr h5-style">{{ "Cliquer pour voir ce contenu en français"|t }}</span>
-    <input type="checkbox" class="check" name="call-toggle-language" id="call-toggle-language" />
-</div>
+{% if field_title_en|render %}
+    <div class="grid-container call-toggle">
+        <span class="en h5-style">{{ "Click here to see this content in english"|t }}</span>
+        <span class="fr h5-style">{{ "Cliquer pour voir ce contenu en français"|t }}</span>
+        <input type="checkbox" class="check" name="call-toggle-language" id="call-toggle-language" />
+    </div>
+{% endif %}
 <div class="grid-container field-sep offre-emploi call-content callFR">
     <article{{ attributes.removeAttribute('role').addClass(classes) }}>
         <div class="grid-x grid-margin-x content">
@@ -117,7 +116,7 @@
                         <h3 class="h4-style txt-white semi-field-sep">
                             {{ "Funder"|t }}
                         </h3>
-                        <span>{{ funder_stage }}</span>
+                        <span>{{ content.field_funder.0 }}</span>
                     </div>
                 {% endif %}
                 {% if content.field_candidate_profile|render  %}
