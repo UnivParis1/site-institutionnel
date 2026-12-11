@@ -5,7 +5,6 @@ namespace Drupal\micro_cas_affiliation\Subscriber;
 
 use Drupal\cas\Event\CasPostLoginEvent;
 use Drupal\cas\Event\CasPreLoginEvent;
-use Drupal\cas\Service\CasHelper;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -79,8 +78,8 @@ class MicroCasAffiliationSubscriber implements EventSubscriberInterface {
    * @return array The event names to listen to
    */
   public static function getSubscribedEvents() {
-    $events[CasHelper::EVENT_PRE_LOGIN][] = ['affectationRoleetMiniSite', -10];
-    //$events[CasHelper::EVENT_PRE_LOGIN][] = ['checkLogin', -20];
+    $events[CasPreLoginEvent::class][] = ['affectationRoleetMiniSite', -10];
+    //$events[CasPreLoginEvent::class][] = ['checkLogin', -20];
     
     return $events;
   }
