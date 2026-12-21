@@ -2,7 +2,6 @@
 namespace Drupal\up1_theses\Controller;
 
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\RequestException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ContainerAwareInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -144,7 +143,7 @@ class ThesesController extends ControllerBase {
       }
     }
     catch (RequestException $e) {
-      \Drupal\Core\Utility\Error::logException(\Drupal::logger('up1_theses'), $e);
+      watchdog_exception('up1_theses', $e);
     }
 
   }
