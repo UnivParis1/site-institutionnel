@@ -16,25 +16,23 @@
         }
     ],
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.3",
         "ext-curl": "*",
         "composer/installers": "^1.2",
         "cweagans/composer-patches": "^1.6.5",
         "drupal/admin_toolbar": "^3.0",
-        "drupal/adminimal_admin_toolbar": "^1.9",
-        "drupal/adminimal_theme": "^1.4",
         "drupal/better_exposed_filters": "^7.1",
         "drupal/better_social_sharing_buttons": "^5.0",
         "drupal/blazy": "^3.0",
         "drupal/body_node_id_class": "^2.0",
         "drupal/bootstrap": "^3.19",
-        "drupal/bootstrap_paragraphs": "^2.0@beta",
+        "drupal/bootstrap_paragraphs": "2.0.0-beta10",
         "drupal/cache_control_override": "^2.1",
         "drupal/calendar_view": "^2.1",
         "drupal/captcha": "^2.0",
         "drupal/captchetat": "^2.0",
-        "drupal/cas": "^2.3",
-        "drupal/cas_attributes": "^2.0@beta",
+        "drupal/cas": "^3.1",
+        "drupal/cas_attributes": "^3.0@beta",
         "drupal/chosen": "^4.0",
         "drupal/chosen_lib": "^4.0",
         "drupal/ckeditor5_inline_quote": "^1.0@RC",
@@ -46,14 +44,14 @@
         "drupal/config_filter": "^2.6",
         "drupal/config_split": "^2.0",
         "drupal/content_moderation_notifications": "^3.0",
-        "drupal/core": "^10.6",
-        "drupal/core-composer-scaffold": "10.6.24",
-        "drupal/core-project-message": "10.6.24",
-        "drupal/core-recommended": "10.6.24",
+        "drupal/core": "~11.4.14",
+        "drupal/core-composer-scaffold": "~11.4.14",
+        "drupal/core-project-message": "~11.4.14",
+        "drupal/core-recommended": "~11.4.14",
         "drupal/crop": "^2.0",
         "drupal/ctools": "^4.0",
         "drupal/date_popup": "^2.0",
-        "drupal/double_field": "^4.1",
+        "drupal/double_field": "^5.0",
         "drupal/dropzonejs": "^2.5",
         "drupal/dynamic_entity_reference": "4.0.0-alpha6",
         "drupal/easy_breadcrumb": "^2.0",
@@ -65,19 +63,17 @@
         "drupal/exif": "^2.6",
         "drupal/externalauth": "^2.0",
         "drupal/extlink": "^2.0",
-        "drupal/facet_granular_date": "^1.0",
         "drupal/facets": "^2.0",
         "drupal/facets_custom_label": "^1.2",
         "drupal/facets_range_datepicker_widget": "^1.0@beta",
-        "drupal/field_config_cardinality": "^3.0",
         "drupal/field_formatter_class": "*",
         "drupal/field_group": "^4.0",
         "drupal/focal_point": "^2.0",
-        "drupal/fontawesome": "^2.15",
+        "drupal/fontawesome": "^3.0",
         "drupal/force_users_logout": "^2.0",
         "drupal/fullcalendar_view": "^5.1",
         "drupal/geolocation": "^3.0",
-        "drupal/hook_post_action": "^1.2",
+        "drupal/hook_post_action": "^2.0",
         "drupal/ics_field": "^3.0",
         "drupal/image_field_360": "^2.0",
         "drupal/inline_entity_form": "^3.0@RC",
@@ -96,14 +92,13 @@
         "drupal/mailsystem": "*",
         "drupal/matomo": "^1.9",
         "drupal/matomo_reports": "^1.0",
-        "drupal/media_entity_browser": "^2.0",
-        "drupal/media_entity_pinterest": "^2.1",
+        "drupal/media_entity_browser": "^3.0",
         "drupal/media_library_form_element": "^2.1",
         "drupal/menu_breadcrumb": "^2.0@alpha",
         "drupal/metatag": "^2.0",
         "drupal/micro_menu": "^1.0@alpha",
         "drupal/micro_node": "^1.0@alpha",
-        "drupal/micro_path": "^1.0@alpha",
+        "drupal/micro_path": "1.0.0-alpha8",
         "drupal/micro_site": "^1.0@alpha",
         "drupal/micro_taxonomy": "^1.0@alpha",
         "drupal/micro_theme": "^1.0@alpha",
@@ -156,12 +151,12 @@
         "drupal/webform": "^6.3",
         "drupal/webform_xlsx_export": "^1.6",
         "drupal/webp": "^1.0@RC",
-        "drupal/xmlsitemap": "^1.0@RC",
         "drupal/zammad_webform_handler": "^1.0@beta",
-        "drush/drush": "^12",
+        "drush/drush": "^13",
         "enyo/dropzone": "^5.8",
+        "mglaman/composer-drupal-lenient": "^2.0",
         "ruflin/elastica": "^7.3",
-        "symfony/filesystem": "^6.4",
+        "symfony/filesystem": "^7.4",
         "vlucas/phpdotenv": "^2.4",
         "webflo/drupal-finder": "^1.0.0",
         "wikimedia/composer-merge-plugin": "^2.1",
@@ -170,7 +165,7 @@
     },
     "require-dev": {
         "drupal/devel": "^5",
-        "drupal/devel_entity_updates": "^4"
+        "drupal/upgrade_status": "^5.1"
     },
     "conflict": {
         "drupal/drupal": "*"
@@ -187,7 +182,9 @@
             "zaporylie/composer-drupal-optimizations": true,
             "drupal/core-project-message": true,
             "wikimedia/composer-merge-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "mglaman/composer-drupal-lenient": true,
+            "symfony/runtime": true
         }
     },
     "autoload": {
@@ -217,19 +214,41 @@
 		"3025039 - New non translatable field": "https://www.drupal.org/files/issues/2025-01-17/New-non-translatable-field-on-translatable-content-throws-error.patch",
                 "entity_system": "https://www.drupal.org/files/issues/2019-09-23/drupal-accommodate-numeric-query-parameter-values-3083077-2-D8.patch",
                 "views": "https://www.drupal.org/files/issues/2021-12-18/unsupported-types-2952261-26.patch",
-                "2894747: Views hardcodes exposed filter block form ID's": "https://www.drupal.org/files/issues/2024-05-25/2894747-10.2-125.patch",
-                "2719553: Log error when a TranslatableMarkup is created with a non-string input": "https://www.drupal.org/files/issues/2023-07-27/2719553-66.patch"
+                "2894747: Views hardcodes exposed filter block form ID's": "https://www.drupal.org/files/issues/2026-04-20/drupal-2894747-MR4767--20260420-1.diff",
+                "2719553: Log error when a TranslatableMarkup is created with a non-string input": "https://www.drupal.org/files/issues/2025-06-24/2719553-79.patch"
             },
             "drupal/ics_field" : [
                 "https://www.drupal.org/files/issues/2022-05-24/ics_field-if_file_exists-3267032_3.patch"
             ],
-            "drupal/micro_theme": [
-                "patches/modules/micro_theme/micro_theme-focal_point_issue.patch"
-            ],
+            "drupal/micro_path": {
+                "Compatibilité Drupal 11 (info.yml + return manquants)": "patches/modules/micro_path/micro_path-1.0.0-alpha8-d11-compat.patch"
+            },
+            "drupal/bootstrap_paragraphs": {
+                "Compatibilité Drupal 11 (info.yml + dépendance core/drupal de bp-accordion)": "patches/modules/bootstrap_paragraphs/bootstrap_paragraphs-2.0.0-beta10-d11-compat.patch"
+            },
+            "drupal/micro_taxonomy": {
+                "Compatibilité Drupal 11 (entityManager, accessCheck, save(), vue)": "patches/modules/micro_taxonomy/micro_taxonomy-1.0.0-alpha9-d11-compat.patch"
+            },
+            "drupal/micro_user": {
+                "Compatibilité Drupal 11 (info.yml)": "patches/modules/micro_user/micro_user-1.0.0-alpha5-d11-compat.patch"
+            },
+            "drupal/micro_theme": {
+                "Compatibilité Drupal 11 (merge request 3, Project Update Bot)": "patches/modules/micro_theme/micro_theme-1.0.0-alpha7-d11-compat-mr3.patch",
+                "Focal point": "patches/modules/micro_theme/micro_theme-focal_point_issue.patch"
+            },
 	    "drupal/entity_reference_revisions": ["https://git.drupalcode.org/-/project/19203/uploads/a41101903759d247f4d8732180dfdb98/entity_reference_revisions-3150084-77.patch"],
 	    "drupal/paragraphs": ["https://www.drupal.org/files/issues/2026-04-01/paragraphs-3150084-70-non-translatable-fields.patch"],
 	    "drupal/paragraphs_features" : ["patches/allow_adminimal_theme.patch"],
             "drupal/content_translation" : "https://www.drupal.org/files/issues/2021-06-06/2941092-23.patch"
+        },
+        "drupal-lenient": {
+            "allowed-list": [
+                "drupal/micro_path",
+                "drupal/micro_theme",
+                "drupal/micro_taxonomy",
+                "drupal/micro_user",
+                "drupal/bootstrap_paragraphs"
+            ]
         },
         "composer-exit-on-patch-failure": true,
         "patchLevel": {

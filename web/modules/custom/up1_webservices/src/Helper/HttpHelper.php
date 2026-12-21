@@ -34,7 +34,7 @@ class HttpHelper
         $data = reset($data);
       }
     } catch (RequestException $e) {
-      watchdog_exception('up1_webservices', $e);
+      \Drupal\Core\Utility\Error::logException(\Drupal::logger('up1_webservices'), $e);
       $data = [];
     }
 
